@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Babungo Njangi Group - Delaware Branch</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
+        
+        .hidden-section { display: none !important; }
+        .hidden { display: none !important; }
+        .fade-in { animation: fadeIn 0.3s ease-in; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .loan-card {
+            border-left-width: 4px;
+            background: white;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .status-pending { background-color: #FEF3C7; color: #92400E; }
+        .status-approved { background-color: #DBEAFE; color: #1E40AF; }
+        .status-paid { background-color: #FEF3C7; color: #92400E; }
+        .status-payback { background-color: #FEE2E2; color: #991B1B; }
+        .status-completed { background-color: #D1FAE5; color: #065F46; }
+        .status-rejected { background-color: #FEE2E2; color: #991B1B; }
+        
+        .activity-item {
+            padding: 0.75rem;
+            border-left: 3px solid #F59E0B;
+            background-color: #F9FAFB;
+            margin-bottom: 0.5rem;
+            border-radius: 0 0.375rem 0.375rem 0;
+        }
+        
+        .transaction-row:hover { background-color: #F9FAFB; }
+        
+        .signature-pad {
+            border: 2px dashed #CBD5E1;
+            border-radius: 0.5rem;
+            height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #F8FAFC;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .signature-pad:hover { border-color: #F59E0B; background: #FFFBEB; }
+        .signature-pad.signed { border-color: #F59E0B; background: #FFFBEB; }
+        
+        .live-indicator {
+            display: inline-flex;
+            align-items: center;
+            font-size: 0.75rem;
+            color: #F59E0B;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .toghu-pattern {
+            background-image: 
+                repeating-linear-gradient(45deg, transparent, transparent 35px, rgba(245, 158, 11, 0.05) 35px, rgba(245, 158, 11, 0.05) 70px),
+                repeating-linear-gradient(-45deg, transparent, transparent 35px, rgba(220, 38, 38, 0.03) 35px, rgba(220, 38, 38, 0.03) 70px);
+        }
+
+        .rotation-queue {
+            display: flex;
+            overflow-x: auto;
+            gap: 1rem;
+            padding: 1rem;
+            background: linear-gradient(to right, #FEF3C7, #FDE68A);
+            border-radius: 1rem;
+            min-height: 120px;
+        }
+        
+        .queue-member {
+            flex-shrink: 0;
+            width: 140px;
+            background: white;
+            border-radius: 0.75rem;
+            padding: 1rem;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border: 2px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .queue-member.current {
+            border-color: #F59E0B;
+            background: #FFFBEB;
+            transform: scale(1.05);
+            box-shadow: 0 10px 15px -3px rgba(245, 158, 11, 0.3);
+        }
+        
+        .queue-member.completed {
+            opacity: 0.6;
+            background: #F3F4F6;
+        }
+        
+        .queue-number {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #F59E0B;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin: 0 auto 0.5rem;
+        }
+        
+        .queue-member.completed .queue-number {
+            background: #9CA3AF;
+        }
+        
+        .savings-card {
+            background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);
+            border: 2px solid #F59E0B;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-active {
+            background-color: rgba(245, 158, 11, 0.2);
+            color: #F59E0B;
+            border-left-color: #F59E0B;
+        }
+        
+        .error-message {
+            background-color: #FEE2E2;
+            border-left: 4px solid #DC2626;
+            color: #991B1B;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 0.5rem;
+        }
+        
+        .loading-spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #F59E0B;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <!-- Error Display -->
+    <div id="errorDisplay" class="error-message hidden fixed top-4 left-1/2 transform -translate-x-1/2 z-50 max-w-lg w-full mx-4"></div>
+
+    <!-- PORTAL SELECTOR -->
+    <div id="portalSelector" class="fixed inset-0 bg-gradient-to-br from-gray-900 via-gray-800 to-red-900 flex items-center justify-center z-40 toghu-pattern">
+        <div class="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-2xl mx-4 border-t-4 border-amber-600">
+            <div class="text-center mb-8">
+                <div class="w-24 h-24 bg-gradient-to-br from-gray-800 to-amber-600 rounded-full flex items-center justify-center mx-auto mb-4 border-4 border-amber-500">
+                    <i class="fas fa-users text-white text-4xl"></i>
+                </div>
+                <h1 class="text-3xl font-bold text-gray-900">Babungo Njangi Group</h1>
+                <p class="text-gray-700 text-lg">Delaware Branch</p>
+                <p class="text-sm text-amber-700 mt-2 font-medium">Rotating Savings Association</p>
+                
+                <!-- Connection Status -->
+                <div id="connectionStatus" class="mt-4 text-xs">
+                    <span class="text-gray-400">Using Local Storage Mode</span>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div onclick="showStaffLogin()" class="cursor-pointer bg-gradient-to-br from-gray-100 to-amber-50 rounded-xl p-6 border-2 border-amber-300 hover:border-amber-500 hover:shadow-lg transition group">
+                    <div class="flex items-center justify-between mb-4">
+                        <i class="fas fa-user-shield text-amber-700 text-3xl"></i>
+                        <i class="fas fa-arrow-right text-amber-400 group-hover:text-amber-700 transition"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-2">Staff Portal</h3>
+                    <p class="text-gray-700 text-sm">For Admin, Treasurer, and Secretary</p>
+                </div>
+
+                <div onclick="showMemberLogin()" class="cursor-pointer bg-gradient-to-br from-gray-100 to-red-50 rounded-xl p-6 border-2 border-red-300 hover:border-red-500 hover:shadow-lg transition group">
+                    <div class="flex items-center justify-between mb-4">
+                        <i class="fas fa-user text-red-700 text-3xl"></i>
+                        <i class="fas fa-arrow-right text-red-400 group-hover:text-red-700 transition"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-2">Member Portal</h3>
+                    <p class="text-gray-700 text-sm">For registered members</p>
+                </div>
+            </div>
+
+            <div class="mt-8 text-center text-sm text-gray-600">
+                <p>Default: admin@babungo.org / admin123</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- STAFF LOGIN -->
+    <div id="staffLogin" class="fixed inset-0 bg-gradient-to-br from-gray-900 via-gray-800 to-amber-900 flex items-center justify-center z-40 hidden-section toghu-pattern">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 p-6 relative border-t-4 border-amber-600">
+            <div class="text-center mb-6">
+                <button onclick="backToSelector()" class="absolute top-4 left-4 text-gray-500 hover:text-gray-800 transition">
+                    <i class="fas fa-arrow-left text-xl"></i>
+                </button>
+                <div class="w-20 h-20 bg-gradient-to-br from-gray-800 to-amber-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-user-shield text-white text-3xl"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-900">Staff Portal</h2>
+            </div>
+            <form id="staffLoginForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-800 mb-1">Email</label>
+                    <input type="email" id="staffEmail" class="w-full px-4 py-2 border border-amber-300 rounded-lg focus:ring-2 focus:ring-amber-500" placeholder="admin@babungo.org" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-800 mb-1">Password</label>
+                    <input type="password" id="staffPassword" class="w-full px-4 py-2 border border-amber-300 rounded-lg focus:ring-2 focus:ring-amber-500" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-800 mb-1">Role</label>
+                    <select id="staffRole" class="w-full px-4 py-2 border border-amber-300 rounded-lg focus:ring-2 focus:ring-amber-500 bg-white">
+                        <option value="admin">Admin</option>
+                        <option value="treasurer">Treasurer</option>
+                        <option value="secretary">Secretary</option>
+                    </select>
+                </div>
+                <button type="submit" class="w-full bg-gradient-to-r from-gray-800 to-amber-700 text-white py-2 rounded-lg hover:from-gray-900 hover:to-amber-800 transition font-semibold shadow-md flex items-center justify-center">
+                    <span id="staffLoginText">Login</span>
+                    <span id="staffLoginSpinner" class="loading-spinner hidden ml-2"></span>
+                </button>
+            </form>
+            <div class="mt-4 text-center">
+                <button onclick="backToSelector()" class="text-amber-700 hover:text-amber-900 text-sm font-medium transition">← Back</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MEMBER LOGIN -->
+    <div id="memberLogin" class="fixed inset-0 bg-gradient-to-br from-gray-900 via-gray-800 to-red-900 flex items-center justify-center z-40 hidden-section toghu-pattern">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 p-6 relative border-t-4 border-red-600">
+            <div class="text-center mb-6">
+                <button onclick="backToSelector()" class="absolute top-4 left-4 text-gray-500 hover:text-gray-800 transition">
+                    <i class="fas fa-arrow-left text-xl"></i>
+                </button>
+                <div class="w-20 h-20 bg-gradient-to-br from-gray-800 to-red-700 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-user text-white text-3xl"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-900">Member Portal</h2>
+            </div>
+            <form id="memberLoginForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-800 mb-1">Email</label>
+                    <input type="email" id="memberLoginEmail" class="w-full px-4 py-2 border border-red-300 rounded-lg focus:ring-2 focus:ring-red-500" placeholder="your@gmail.com" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-800 mb-1">Password</label>
+                    <input type="password" id="memberLoginPassword" class="w-full px-4 py-2 border border-red-300 rounded-lg focus:ring-2 focus:ring-red-500" required>
+                </div>
+                <button type="submit" class="w-full bg-gradient-to-r from-gray-800 to-red-700 text-white py-2 rounded-lg hover:from-gray-900 hover:to-red-800 transition font-semibold shadow-md flex items-center justify-center">
+                    <span id="memberLoginText">Login</span>
+                    <span id="memberLoginSpinner" class="loading-spinner hidden ml-2"></span>
+                </button>
+            </form>
+            <div class="mt-4 text-center">
+                <button onclick="backToSelector()" class="text-red-700 hover:text-red-900 text-sm font-medium transition">← Back</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- STAFF DASHBOARD -->
+    <div id="staffDashboard" class="hidden-section">
+        <header class="bg-gradient-to-r from-gray-900 via-gray-800 to-amber-800 text-white shadow-lg fixed w-full z-40 border-b-4 border-amber-600">
+            <div class="flex items-center justify-between px-6 py-4">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-amber-600 rounded-full flex items-center justify-center">
+                        <i class="fas fa-users text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-lg">Babungo Njangi Group</h1>
+                        <p class="text-xs text-amber-300">Staff Portal - <span id="staffRoleDisplay">Admin</span></p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span id="staffNameDisplay" class="hidden md:inline font-medium text-amber-100"></span>
+                    <button onclick="logout()" class="hover:bg-gray-800 px-3 py-1 rounded transition border border-amber-500">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <div class="flex h-screen pt-16">
+            <aside class="w-64 bg-gray-900 shadow-lg fixed h-full overflow-y-auto z-30 border-r border-amber-700">
+                <nav class="p-4 space-y-2">
+                    <button onclick="showStaffSection('staffOverview')" class="staff-nav w-full text-left px-4 py-3 rounded-lg hover:bg-amber-900/30 text-gray-300 hover:text-amber-400 transition flex items-center space-x-3 nav-active">
+                        <i class="fas fa-tachometer-alt w-5"></i><span>Overview</span>
+                    </button>
+                    <button onclick="showStaffSection('staffMembers')" class="staff-nav w-full text-left px-4 py-3 rounded-lg hover:bg-amber-900/30 text-gray-300 hover:text-amber-400 transition flex items-center space-x-3 admin-only">
+                        <i class="fas fa-users w-5"></i><span>Members</span>
+                    </button>
+                    <button onclick="showStaffSection('staffLoans')" class="staff-nav w-full text-left px-4 py-3 rounded-lg hover:bg-amber-900/30 text-gray-300 hover:text-amber-400 transition flex items-center space-x-3">
+                        <i class="fas fa-hand-holding-usd w-5"></i><span>Loans</span>
+                    </button>
+                    <button onclick="showStaffSection('staffSettings')" class="staff-nav w-full text-left px-4 py-3 rounded-lg hover:bg-amber-900/30 text-gray-300 hover:text-amber-400 transition flex items-center space-x-3 admin-only">
+                        <i class="fas fa-cog w-5"></i><span>Settings</span>
+                    </button>
+                </nav>
+            </aside>
+
+            <main class="flex-1 ml-64 p-6 overflow-y-auto bg-gray-50">
+                <!-- Overview -->
+                <section id="staffOverview" class="staff-section fade-in">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-6">Dashboard Overview</h2>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                        <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-amber-500">
+                            <p class="text-gray-600 text-sm">Total Members</p>
+                            <p class="text-2xl font-bold text-gray-900" id="overviewMembers">0</p>
+                        </div>
+                        <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-amber-600">
+                            <p class="text-gray-600 text-sm">Active Loans</p>
+                            <p class="text-2xl font-bold text-amber-700" id="overviewActiveLoans">0</p>
+                        </div>
+                        <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-red-600">
+                            <p class="text-gray-600 text-sm">Total Contributions</p>
+                            <p class="text-2xl font-bold text-red-700" id="overviewTotalContrib">$0</p>
+                        </div>
+                        <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-gray-700">
+                            <p class="text-gray-600 text-sm">Total Savings</p>
+                            <p class="text-2xl font-bold text-gray-800" id="overviewTotalSavings">$0</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-md p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Recent Activity</h3>
+                        <div id="overviewActivity" class="space-y-3 max-h-96 overflow-y-auto"></div>
+                    </div>
+                </section>
+
+                <!-- Members -->
+                <section id="staffMembers" class="staff-section hidden-section fade-in">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-2xl font-bold text-gray-900">Members Management</h2>
+                        <button onclick="openModal('addMemberModal')" class="bg-gradient-to-r from-gray-800 to-amber-700 text-white px-4 py-2 rounded-lg hover:from-gray-900 hover:to-amber-800 shadow-md transition">
+                            <i class="fas fa-plus mr-2"></i>Add Member
+                        </button>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                        <table class="w-full">
+                            <thead class="bg-gray-100">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase">Name</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase">Email</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase">Status</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="membersTable" class="divide-y divide-gray-200"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Loans -->
+                <section id="staffLoans" class="staff-section hidden-section fade-in">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-6">Loan Management</h2>
+                    <div id="loansContainer" class="space-y-4"></div>
+                </section>
+
+                <!-- Settings -->
+                <section id="staffSettings" class="staff-section hidden-section fade-in">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-6">System Settings</h2>
+                    <div class="bg-white rounded-xl shadow-md p-6 border-t-4 border-amber-500">
+                        <form id="settingsForm" class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-800 mb-1">Organization Name</label>
+                                <input type="text" id="orgName" class="w-full px-4 py-2 border border-amber-300 rounded-lg focus:ring-2 focus:ring-amber-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-800 mb-1">Annual Interest Rate (%)</label>
+                                <input type="number" id="interestRate" step="0.01" class="w-full px-4 py-2 border border-amber-300 rounded-lg focus:ring-2 focus:ring-amber-500">
+                            </div>
+                            <button type="submit" class="bg-gradient-to-r from-gray-800 to-amber-700 text-white px-6 py-2 rounded-lg hover:from-gray-900 hover:to-amber-800 shadow-md transition">
+                                Save Settings
+                            </button>
+                        </form>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- MEMBER DASHBOARD -->
+    <div id="memberDashboard" class="hidden-section">
+        <header class="bg-gradient-to-r from-gray-900 via-gray-800 to-red-800 text-white shadow-lg fixed w-full z-40 border-b-4 border-red-600">
+            <div class="flex items-center justify-between px-6 py-4">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-red-600 rounded-full flex items-center justify-center">
+                        <i class="fas fa-users text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-lg">Babungo Njangi Group</h1>
+                        <p class="text-xs text-red-300">Member Portal</p>
+                    </div>
+                </div>
+                <button onclick="logout()" class="hover:bg-gray-800 px-3 py-1 rounded transition border border-red-500">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </header>
+
+        <main class="pt-20 p-6 max-w-6xl mx-auto bg-gray-50 min-h-screen">
+            <div class="bg-gradient-to-r from-gray-800 to-amber-700 rounded-xl shadow-lg p-6 mb-6 text-white">
+                <h2 class="text-2xl font-bold mb-2">Welcome, <span id="memberWelcomeName">Member</span>!</h2>
+                <p class="text-amber-100">View your contributions and loans.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-amber-500">
+                    <p class="text-gray-600 text-sm">My Contributions</p>
+                    <p class="text-2xl font-bold text-amber-700" id="memberContribTotal">$0</p>
+                </div>
+                <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-red-600">
+                    <p class="text-gray-600 text-sm">Active Loans</p>
+                    <p class="text-2xl font-bold text-red-700" id="memberActiveLoans">0</p>
+                </div>
+                <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-green-600">
+                    <p class="text-gray-600 text-sm">My Savings</p>
+                    <p class="text-2xl font-bold text-green-700" id="memberSavings">$0</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Member Modal -->
+    <div id="addMemberModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-md mx-4 p-6 border-t-4 border-amber-600">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-gray-900">Add New Member</h3>
+                <button onclick="closeModal('addMemberModal')" class="text-gray-500 hover:text-gray-800"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="addMemberForm" class="space-y-4">
+                <input type="text" id="newMemberName" placeholder="Full Name" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500" required>
+                <input type="email" id="newMemberEmail" placeholder="Email Address" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500" required>
+                <input type="password" id="newMemberPassword" placeholder="Password" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500" required>
+                <button type="submit" class="w-full bg-gradient-to-r from-gray-800 to-amber-700 text-white py-2 rounded-lg hover:from-gray-900 hover:to-amber-800 shadow-md transition">Create Member</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // ERROR HANDLING
+        // ==========================================
+        function showError(message) {
+            const errorDiv = document.getElementById('errorDisplay');
+            errorDiv.textContent = message;
+            errorDiv.classList.remove('hidden');
+            setTimeout(() => errorDiv.classList.add('hidden'), 5000);
+            console.error(message);
+        }
+
+        function showLoading(id, show) {
+            const spinner = document.getElementById(id + 'Spinner');
+            const text = document.getElementById(id + 'Text');
+            if (spinner) spinner.classList.toggle('hidden', !show);
+            if (text) text.classList.toggle('hidden', show);
+        }
+
+        // ==========================================
+        // LOCAL STORAGE DATABASE (Works Offline)
+        // ==========================================
+        const DB = {
+            keys: {
+                USERS: 'babungo_users_v2',
+                LOANS: 'babungo_loans_v2',
+                CONTRIBUTIONS: 'babungo_contributions_v2',
+                EXPENSES: 'babungo_expenses_v2',
+                CURRENT_USER: 'babungo_current_user_v2',
+                SETTINGS: 'babungo_settings_v2'
+            },
+
+            init() {
+                if (!localStorage.getItem(this.keys.USERS)) {
+                    const defaultUsers = [
+                        {
+                            id: 'admin_1',
+                            name: 'System Admin',
+                            email: 'admin@babungo.org',
+                            password: 'admin123',
+                            role: 'admin',
+                            status: 'active',
+                            createdAt: new Date().toISOString()
+                        },
+                        {
+                            id: 'treasurer_1',
+                            name: 'Default Treasurer',
+                            email: 'treasurer@babungo.org',
+                            password: 'treasurer123',
+                            role: 'treasurer',
+                            status: 'active',
+                            createdAt: new Date().toISOString()
+                        },
+                        {
+                            id: 'secretary_1',
+                            name: 'Default Secretary',
+                            email: 'secretary@babungo.org',
+                            password: 'secretary123',
+                            role: 'secretary',
+                            status: 'active',
+                            createdAt: new Date().toISOString()
+                        }
+                    ];
+                    localStorage.setItem(this.keys.USERS, JSON.stringify(defaultUsers));
+                }
+
+                if (!localStorage.getItem(this.keys.LOANS)) localStorage.setItem(this.keys.LOANS, JSON.stringify([]));
+                if (!localStorage.getItem(this.keys.CONTRIBUTIONS)) localStorage.setItem(this.keys.CONTRIBUTIONS, JSON.stringify([]));
+                if (!localStorage.getItem(this.keys.EXPENSES)) localStorage.setItem(this.keys.EXPENSES, JSON.stringify([]));
+                if (!localStorage.getItem(this.keys.SETTINGS)) {
+                    localStorage.setItem(this.keys.SETTINGS, JSON.stringify({
+                        orgName: 'Babungo Njangi Group',
+                        annualInterestRate: 12
+                    }));
+                }
+            },
+
+            get(key) {
+                try {
+                    const data = localStorage.getItem(this.keys[key]);
+                    return data ? JSON.parse(data) : [];
+                } catch (e) {
+                    console.error('Error getting', key, e);
+                    return [];
+                }
+            },
+
+            set(key, data) {
+                localStorage.setItem(this.keys[key], JSON.stringify(data));
+            },
+
+            add(key, item) {
+                const data = this.get(key);
+                item.id = item.id || key + '_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+                item.createdAt = item.createdAt || new Date().toISOString();
+                data.push(item);
+                this.set(key, data);
+                return item;
+            },
+
+            update(key, id, updates) {
+                const data = this.get(key);
+                const index = data.findIndex(item => item.id === id);
+                if (index !== -1) {
+                    data[index] = { ...data[index], ...updates, updatedAt: new Date().toISOString() };
+                    this.set(key, data);
+                    return data[index];
+                }
+                return null;
+            }
+        };
+
+        // ==========================================
+        // STATE MANAGEMENT
+        // ==========================================
+        let currentUser = null;
+        let currentPerms = {};
+
+        const PERMISSIONS = {
+            admin: { canManageMembers: true, canManageStaff: true, canApproveLoans: true, canManageSettings: true },
+            treasurer: { canManageMembers: false, canPayoutLoans: true, canConfirmReceived: true },
+            secretary: { canRecordPayback: true, canRecordContributions: true },
+            member: { canViewOnly: true }
+        };
+
+        // ==========================================
+        // UI FUNCTIONS
+        // ==========================================
+        function show(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.remove('hidden-section');
+        }
+
+        function hide(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.add('hidden-section');
+        }
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.classList.add('hidden');
+                const form = el.querySelector('form');
+                if (form) form.reset();
+            }
+        }
+
+        function formatCurrency(amount) {
+            return '$' + parseFloat(amount || 0).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
+        }
+
+        function showStaffLogin() {
+            hide('portalSelector');
+            show('staffLogin');
+        }
+
+        function showMemberLogin() {
+            hide('portalSelector');
+            show('memberLogin');
+        }
+
+        function backToSelector() {
+            hide('staffLogin');
+            hide('memberLogin');
+            hide('staffDashboard');
+            hide('memberDashboard');
+            show('portalSelector');
+        }
+
+        function showStaffDashboard() {
+            hide('staffLogin');
+            hide('memberLogin');
+            hide('portalSelector');
+            hide('memberDashboard');
+            show('staffDashboard');
+            
+            document.getElementById('staffRoleDisplay').textContent = currentUser.role;
+            document.getElementById('staffNameDisplay').textContent = currentUser.name;
+            
+            currentPerms = PERMISSIONS[currentUser.role] || {};
+            applyStaffPermissions();
+            loadOverview();
+        }
+
+        function showMemberDashboard() {
+            hide('staffLogin');
+            hide('memberLogin');
+            hide('portalSelector');
+            hide('staffDashboard');
+            show('memberDashboard');
+            
+            document.getElementById('memberWelcomeName').textContent = currentUser.name;
+            loadMemberData();
+        }
+
+        function logout() {
+            currentUser = null;
+            currentPerms = {};
+            backToSelector();
+        }
+
+        function applyStaffPermissions() {
+            if (!currentPerms.canManageMembers) {
+                document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'none');
+            }
+        }
+
+        function showStaffSection(sectionId) {
+            document.querySelectorAll('.staff-section').forEach(s => s.classList.add('hidden-section'));
+            const section = document.getElementById(sectionId);
+            if (section) section.classList.remove('hidden-section');
+            
+            document.querySelectorAll('.staff-nav').forEach(n => n.classList.remove('nav-active'));
+            event.currentTarget.classList.add('nav-active');
+            
+            if (sectionId === 'staffOverview') loadOverview();
+            if (sectionId === 'staffMembers') loadMembers();
+            if (sectionId === 'staffLoans') loadLoans();
+        }
+
+        // ==========================================
+        // DATA LOADING
+        // ==========================================
+        function loadOverview() {
+            const users = DB.get('USERS');
+            const members = users.filter(u => u.role === 'member');
+            const loans = DB.get('LOANS');
+            const contributions = DB.get('CONTRIBUTIONS');
+            
+            document.getElementById('overviewMembers').textContent = members.length;
+            document.getElementById('overviewActiveLoans').textContent = loans.filter(l => l.status === 'approved').length;
+            document.getElementById('overviewTotalContrib').textContent = formatCurrency(
+                contributions.reduce((sum, c) => sum + parseFloat(c.amount || 0), 0)
+            );
+            
+            // Activity
+            const activity = [
+                { action: 'System Started', details: 'Application initialized', timestamp: new Date().toISOString() }
+            ];
+            document.getElementById('overviewActivity').innerHTML = activity.map(a => `
+                <div class="activity-item">
+                    <p class="font-medium text-gray-900">${a.action}</p>
+                    <p class="text-sm text-gray-700">${a.details}</p>
+                    <p class="text-xs text-gray-600">${new Date(a.timestamp).toLocaleString()}</p>
+                </div>
+            `).join('');
+        }
+
+        function loadMembers() {
+            const users = DB.get('USERS').filter(u => u.role === 'member');
+            const tbody = document.getElementById('membersTable');
+            if (!tbody) return;
+            
+            tbody.innerHTML = users.map(u => `
+                <tr class="transaction-row">
+                    <td class="px-6 py-4 font-medium text-gray-900">${u.name}</td>
+                    <td class="px-6 py-4 text-gray-700">${u.email}</td>
+                    <td class="px-6 py-4">
+                        <span class="px-2 py-1 rounded text-xs ${u.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">${u.status}</span>
+                    </td>
+                    <td class="px-6 py-4">
+                        <button onclick="toggleMemberStatus('${u.id}')" class="text-amber-700 hover:text-amber-900 mr-2">
+                            <i class="fas fa-toggle-on"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function loadLoans() {
+            const loans = DB.get('LOANS');
+            const container = document.getElementById('loansContainer');
+            if (!container) return;
+            
+            if (loans.length === 0) {
+                container.innerHTML = '<p class="text-gray-600 text-center py-8">No loan records found</p>';
+                return;
+            }
+            
+            container.innerHTML = loans.map(loan => `
+                <div class="loan-card border-amber-500">
+                    <div class="flex justify-between items-start mb-3">
+                        <div>
+                            <h4 class="text-lg font-bold text-gray-900">Loan #${loan.id.slice(-6)}</h4>
+                            <p class="text-sm text-gray-600">${loan.purpose || 'General'}</p>
+                        </div>
+                        <span class="status-badge ${loan.status === 'pending' ? 'status-pending' : 'status-approved'}">${loan.status}</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-4">
+                        <div>
+                            <p class="text-xs text-gray-600">Amount</p>
+                            <p class="font-bold">${formatCurrency(loan.amount)}</p>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-600">Interest</p>
+                            <p class="font-bold text-amber-700">${formatCurrency(loan.interestAmount)}</p>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-600">Total</p>
+                            <p class="font-bold">${formatCurrency(loan.totalRepayment)}</p>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function loadMemberData() {
+            const contributions = DB.get('CONTRIBUTIONS').filter(c => c.memberId === currentUser.id);
+            const loans = DB.get('LOANS').filter(l => l.memberId === currentUser.id);
+            
+            document.getElementById('memberContribTotal').textContent = formatCurrency(
+                contributions.reduce((sum, c) => sum + parseFloat(c.amount || 0), 0)
+            );
+            document.getElementById('memberActiveLoans').textContent = loans.filter(l => l.status === 'approved').length;
+        }
+
+        function toggleMemberStatus(memberId) {
+            const users = DB.get('USERS');
+            const user = users.find(u => u.id === memberId);
+            if (user) {
+                const newStatus = user.status === 'active' ? 'inactive' : 'active';
+                DB.update('USERS', memberId, { status: newStatus });
+                loadMembers();
+            }
+        }
+
+        // ==========================================
+        // EVENT LISTENERS
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', function() {
+            DB.init();
+            show('portalSelector');
+
+            // Staff Login
+            document.getElementById('staffLoginForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                showLoading('staffLogin', true);
+                
+                setTimeout(() => {
+                    const email = document.getElementById('staffEmail').value;
+                    const password = document.getElementById('staffPassword').value;
+                    const role = document.getElementById('staffRole').value;
+                    
+                    const users = DB.get('USERS');
+                    const user = users.find(u => u.email === email && u.role === role);
+                    
+                    if (user && user.password === password) {
+                        currentUser = user;
+                        showStaffDashboard();
+                    } else {
+                        showError('Invalid credentials');
+                    }
+                    showLoading('staffLogin', false);
+                }, 500);
+            });
+
+            // Member Login
+            document.getElementById('memberLoginForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                showLoading('memberLogin', true);
+                
+                setTimeout(() => {
+                    const email = document.getElementById('memberLoginEmail').value;
+                    const password = document.getElementById('memberLoginPassword').value;
+                    
+                    const users = DB.get('USERS');
+                    const user = users.find(u => u.email === email && u.role === 'member');
+                    
+                    if (user && user.password === password) {
+                        currentUser = user;
+                        showMemberDashboard();
+                    } else {
+                        showError('Invalid credentials');
+                    }
+                    showLoading('memberLogin', false);
+                }, 500);
+            });
+
+            // Add Member
+            document.getElementById('addMemberForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const user = {
+                    name: document.getElementById('newMemberName').value,
+                    email: document.getElementById('newMemberEmail').value,
+                    password: document.getElementById('newMemberPassword').value,
+                    role: 'member',
+                    status: 'active'
+                };
+                
+                DB.add('USERS', user);
+                closeModal('addMemberModal');
+                loadMembers();
+                alert('Member added successfully!');
+            });
+
+            // Settings
+            document.getElementById('settingsForm')?.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const settings = {
+                    orgName: document.getElementById('orgName').value,
+                    annualInterestRate: document.getElementById('interestRate').value
+                };
+                DB.set('SETTINGS', settings);
+                alert('Settings saved!');
+            });
+
+            // Close modals on outside click
+            window.onclick = function(event) {
+                if (event.target.classList.contains('fixed') && event.target.classList.contains('inset-0')) {
+                    event.target.classList.add('hidden');
+                }
+            };
+        });
+    </script>
+</body>
+</html>
